@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtWallGallery | Premium Posters</title>
+    <style>
+        :root { --dark: #121212; --gold: #d4af37; --white: #ffffff; --green: #25D366; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f0f0; color: #333; }
+        
+        /* Header */
+        header { background: var(--dark); color: var(--white); padding: 40px 20px; text-align: center; border-bottom: 3px solid var(--gold); }
+        header h1 { margin: 0; font-size: 2.5em; letter-spacing: 3px; color: var(--gold); text-transform: uppercase; }
+
+        /* Search & Filter Section */
+        .controls { position: sticky; top: 0; background: white; padding: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        #searchBar { padding: 10px; width: 80%; max-width: 400px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 10px; font-size: 16px; }
+        
+        .filter-nav { margin-top: 5px; }
+        .btn { padding: 8px 15px; border: 1px solid var(--dark); background: none; cursor: pointer; margin: 3px; border-radius: 5px; font-weight: bold; font-size: 13px; }
+        .btn.active, .btn:hover { background: var(--dark); color: var(--gold); }
+
+        /* Gallery Grid */
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1400px; margin: auto; }
+        
+        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 320px; object-fit: cover; border-bottom: 1px solid #eee; }
+        
+        .info { padding: 15px; text-align: center; }
+        .info h3 { margin: 0; font-size: 1.1em; }
+        .price { color: #1a1a1a; font-size: 1.3em; font-weight: bold; margin: 8px 0; }
+        
+        .wa-btn { display: block; background: var(--green); color: white; text-decoration: none; padding: 10px; border-radius: 5px; font-weight: bold; }
+        
+        .hide { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ArtWallGallery</h1>
+    <p>Premium Legends, Cinema, Cars & Heritage Posters</p>
+</header>
+
+<div class="controls">
+    <input type="text" id="searchBar" placeholder="Search for posters (e.g. Messi, Car, Shelby)..." onkeyup="searchFunction()">
+    <div class="filter-nav">
+        <button class="btn active" onclick="filterSelection('all')">All</button>
+        <button class="btn" onclick="filterSelection('legends')">Legends</button>
+        <button class="btn" onclick="filterSelection('cinema')">Cinema</button>
+        <button class="btn" onclick="filterSelection('heritage')">Heritage/Chinese</button>
+        <button class="btn" onclick="filterSelection('cars')">Cars</button>
+        <button class="btn" onclick="filterSelection('nature')">Nature</button>
+    </div>
+</div>
+
+<div class="container" id="gallery">
+    </div>
+
+<script>
+    // Configuration: Add your 10-digit WhatsApp number here
+    const myNumber = "918369598066"; 
+
+    // Categories Data
+    const categories = [
+        { id: 'legends', name: 'Legend Poster', price: '₹699', prefix: 'legend' },
+        { id: 'cinema', name: 'Cinema Icon', price: '₹799', prefix: 'cinema' },
+        { id: 'heritage', name: 'Heritage/Dragon', price: '₹1299', prefix: 'chinese' },
+        { id: 'cars', name: 'Super Car', price: '₹899', prefix: 'car' },
+        { id: 'nature', name: 'Mountain/Nature', price: '₹599', prefix: 'nature' }
+    ];
+
+    const gallery = document.getElementById('gallery');
+
+    // Generating 20 photos for each category (Total 100)
+    categories.forEach(cat => {
+        for (let i = 1; i <= 20; i++) {
+            const card = document.createElement('div');
+            card.className = `card ${cat.id}`;
+            card.innerHTML = `
+                <img src="images/${cat.prefix}${i}.jpg" alt="${cat.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=Poster+Coming+Soon'">
+                <div class="info">
+                    <h3 class="title">${cat.name} #${i}</h3>
+                    <p class="price">${cat.price}</p>
+                    <a href="https://wa.me/${myNumber}?text=Hi, I want to buy ${cat.name} ${i}" class="wa-btn">WhatsApp Order</a>
+                </div>
+            `;
+            gallery.appendChild(card);
+        }
+    });
+
+    // Filter Function
+    function filterSelection(c) {
+        let x = document.getElementsByClassName("card");
+        let btns = document.getElementsByClassName("btn");
+        
+        if (c == "all") c = "";
+        for (let i = 0; i < x.length; i++) {
+            x[i].classList.add("hide");
+            if (x[i].className.indexOf(c) > -1) x[i].classList.remove("hide");
+        }
+        
+        for (let i = 0; i < btns.length; i++) {
+            btns[i].classList.remove("active");
+            if(btns[i].innerText.toLowerCase().includes(c) || (c=="" && btns[i].innerText=="All")) {
+                // event handling handled by onclick
+            }
+        }
+    }
+
+    // Search Function
+    function searchFunction() {
+        let input = document.getElementById('searchBar').value.toLowerCase();
+        let cards = document.getElementsByClassName('card');
+        
+        for (let i = 0; i < cards.length; i++) {
+            let title = cards[i].querySelector('.title').innerText.toLowerCase();
+            if (title.includes(input)) {
+                cards[i].classList.remove('hide');
+            } else {
+                cards[i].classList.add('hide');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
