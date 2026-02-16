@@ -25,7 +25,7 @@
         
         .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; }
         .card:hover { transform: translateY(-5px); }
-        .card img { width: 100%; height: 320px; object-fit: cover; border-bottom: 1px solid #eee; }
+        .card img { width: 100%; height: 320px; object-fit: cover; border-bottom: 1px solid #eee; cursor: zoom-in; }
         
         .info { padding: 15px; text-align: center; }
         .info h3 { margin: 0; font-size: 1.1em; }
@@ -33,10 +33,56 @@
         
         .wa-btn { display: block; background: var(--green); color: white; text-decoration: none; padding: 10px; border-radius: 5px; font-weight: bold; }
         
+        /* --- POP-UP (MODAL) STYLES --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            padding-top: 60px; 
+            left: 0; top: 0;
+            width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.9); 
+            cursor: pointer;
+        }
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 75vh;
+            border: 3px solid var(--gold);
+            border-radius: 10px;
+            animation: zoom 0.3s;
+        }
+        @keyframes zoom {
+            from {transform:scale(0.5); opacity: 0;} 
+            to {transform:scale(1); opacity: 1;}
+        }
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        #caption {
+            color: var(--gold);
+            text-align: center;
+            padding: 15px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
         .hide { display: none !important; }
     </style>
 </head>
 <body>
+
+<div id="myModal" class="modal" onclick="this.style.display='none'">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="img01">
+    <div id="caption"></div>
+</div>
 
 <header>
     <h1>ArtWallGallery</h1>
@@ -55,14 +101,11 @@
     </div>
 </div>
 
-<div class="container" id="gallery">
-    </div>
+<div class="container" id="gallery"></div>
 
 <script>
-    // Configuration: Add your 10-digit WhatsApp number here
     const myNumber = "918369598066"; 
 
-    // Categories Data
     const categories = [
         { id: 'legends', name: 'Legend Poster', price: '₹699', prefix: 'legend' },
         { id: 'cinema', name: 'Cinema Icon', price: '₹799', prefix: 'cinema' },
@@ -72,23 +115,36 @@
     ];
 
     const gallery = document.getElementById('gallery');
+    const modal = document.getElementById("myModal");
+    const modalImg = document.getElementById("img01");
+    const captionText = document.getElementById("caption");
 
-    // Generating 20 photos for each category (Total 100)
+    // Generating photos
     categories.forEach(cat => {
         for (let i = 1; i <= 20; i++) {
             const card = document.createElement('div');
             card.className = `card ${cat.id}`;
+            const imgPath = `images/${cat.prefix}${i}.jpg`;
+            const title = `${cat.name} #${i}`;
+            
             card.innerHTML = `
-                <img src="images/${cat.prefix}${i}.jpg" alt="${cat.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=Poster+Coming+Soon'">
+                <img src="${imgPath}" alt="${title}" onclick="openModal('${imgPath}', '${title}')" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=Poster+Coming+Soon'">
                 <div class="info">
-                    <h3 class="title">${cat.name} #${i}</h3>
+                    <h3 class="title">${title}</h3>
                     <p class="price">${cat.price}</p>
-                    <a href="https://wa.me/${myNumber}?text=Hi, I want to buy ${cat.name} ${i}" class="wa-btn">WhatsApp Order</a>
+                    <a href="https://wa.me/${myNumber}?text=Hi, I want to buy ${title}" class="wa-btn">WhatsApp Order</a>
                 </div>
             `;
             gallery.appendChild(card);
         }
     });
+
+    // Open Pop-up function
+    function openModal(src, title) {
+        modal.style.display = "block";
+        modalImg.src = src;
+        captionText.innerHTML = title;
+    }
 
     // Filter Function
     function filterSelection(c) {
@@ -104,7 +160,7 @@
         for (let i = 0; i < btns.length; i++) {
             btns[i].classList.remove("active");
             if(btns[i].innerText.toLowerCase().includes(c) || (c=="" && btns[i].innerText=="All")) {
-                // event handling handled by onclick
+                btns[i].classList.add("active");
             }
         }
     }
