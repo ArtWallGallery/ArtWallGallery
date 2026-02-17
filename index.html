@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ArtWallGallery | Premium Posters</title>
     <style>
-        :root { --dark: #121212; --gold: #d4af37; --white: #ffffff; --green: #25D366; }
+        :root { --dark: #121212; --gold: #d4af37; --white: #ffffff; --green: #25D366; --red: #e74c3c; }
         body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f0f0; color: #333; }
         
         /* Header */
@@ -23,55 +23,31 @@
         /* Gallery Grid */
         .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; max-width: 1400px; margin: auto; }
         
-        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; }
+        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; position: relative; }
         .card:hover { transform: translateY(-5px); }
+        
+        /* Discount Badge */
+        .badge { position: absolute; top: 10px; left: 10px; background: var(--red); color: white; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px; z-index: 10; }
+
         .card img { width: 100%; height: 320px; object-fit: cover; border-bottom: 1px solid #eee; cursor: zoom-in; }
         
         .info { padding: 15px; text-align: center; }
-        .info h3 { margin: 0; font-size: 1.1em; }
-        .price { color: #1a1a1a; font-size: 1.3em; font-weight: bold; margin: 8px 0; }
+        .info h3 { margin: 0; font-size: 1.1em; color: #444; }
         
-        .wa-btn { display: block; background: var(--green); color: white; text-decoration: none; padding: 10px; border-radius: 5px; font-weight: bold; }
+        /* Price Styling */
+        .price-container { margin: 10px 0; }
+        .old-price { color: #888; text-decoration: line-through; font-size: 0.9em; margin-right: 8px; }
+        .new-price { color: #1a1a1a; font-size: 1.4em; font-weight: bold; color: var(--dark); }
         
-        /* --- POP-UP (MODAL) STYLES --- */
-        .modal {
-            display: none; 
-            position: fixed; 
-            z-index: 2000; 
-            padding-top: 60px; 
-            left: 0; top: 0;
-            width: 100%; height: 100%; 
-            background-color: rgba(0,0,0,0.9); 
-            cursor: pointer;
-        }
-        .modal-content {
-            margin: auto;
-            display: block;
-            max-width: 90%;
-            max-height: 75vh;
-            border: 3px solid var(--gold);
-            border-radius: 10px;
-            animation: zoom 0.3s;
-        }
-        @keyframes zoom {
-            from {transform:scale(0.5); opacity: 0;} 
-            to {transform:scale(1); opacity: 1;}
-        }
-        .close {
-            position: absolute;
-            top: 20px;
-            right: 35px;
-            color: #fff;
-            font-size: 40px;
-            font-weight: bold;
-        }
-        #caption {
-            color: var(--gold);
-            text-align: center;
-            padding: 15px;
-            font-size: 1.5em;
-            font-weight: bold;
-        }
+        .wa-btn { display: block; background: var(--green); color: white; text-decoration: none; padding: 12px; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .wa-btn:hover { background: #1ebd5b; }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 2000; padding-top: 60px; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); cursor: pointer; }
+        .modal-content { margin: auto; display: block; max-width: 90%; max-height: 75vh; border: 3px solid var(--gold); border-radius: 10px; animation: zoom 0.3s; }
+        @keyframes zoom { from {transform:scale(0.5); opacity: 0;} to {transform:scale(1); opacity: 1;} }
+        .close { position: absolute; top: 20px; right: 35px; color: #fff; font-size: 40px; font-weight: bold; }
+        #caption { color: var(--gold); text-align: center; padding: 15px; font-size: 1.5em; font-weight: bold; }
         
         .hide { display: none !important; }
     </style>
@@ -95,7 +71,7 @@
         <button class="btn active" onclick="filterSelection('all')">All</button>
         <button class="btn" onclick="filterSelection('legends')">Legends</button>
         <button class="btn" onclick="filterSelection('cinema')">Cinema</button>
-        <button class="btn" onclick="filterSelection('heritage')">Heritage/Chinese</button>
+        <button class="btn" onclick="filterSelection('heritage')">Heritage</button>
         <button class="btn" onclick="filterSelection('cars')">Cars</button>
         <button class="btn" onclick="filterSelection('nature')">Nature</button>
     </div>
@@ -105,13 +81,15 @@
 
 <script>
     const myNumber = "918369598066"; 
+    const finalPrice = "₹199";
+    const originalPrice = "₹999"; // Dikhaane ke liye ki discount bada hai
 
     const categories = [
-        { id: 'legends', name: 'Legend Poster', price: '₹699', prefix: 'legend' },
-        { id: 'cinema', name: 'Cinema Icon', price: '₹799', prefix: 'cinema' },
-        { id: 'heritage', name: 'Heritage/Dragon', price: '₹1299', prefix: 'chinese' },
-        { id: 'cars', name: 'Super Car', price: '₹899', prefix: 'car' },
-        { id: 'nature', name: 'Mountain/Nature', price: '₹599', prefix: 'nature' }
+        { id: 'legends', name: 'Legend Poster', prefix: 'legend' },
+        { id: 'cinema', name: 'Cinema Icon', prefix: 'cinema' },
+        { id: 'heritage', name: 'Heritage/Dragon', prefix: 'chinese' },
+        { id: 'cars', name: 'Super Car', prefix: 'car' },
+        { id: 'nature', name: 'Mountain/Nature', prefix: 'nature' }
     ];
 
     const gallery = document.getElementById('gallery');
@@ -128,35 +106,35 @@
             const title = `${cat.name} #${i}`;
             
             card.innerHTML = `
+                <div class="badge">LIMITED OFFER</div>
                 <img src="${imgPath}" alt="${title}" onclick="openModal('${imgPath}', '${title}')" loading="lazy" onerror="this.src='https://via.placeholder.com/300x400?text=Poster+Coming+Soon'">
                 <div class="info">
                     <h3 class="title">${title}</h3>
-                    <p class="price">${cat.price}</p>
-                    <a href="https://wa.me/${myNumber}?text=Hi, I want to buy ${title}" class="wa-btn">WhatsApp Order</a>
+                    <div class="price-container">
+                        <span class="old-price">${originalPrice}</span>
+                        <span class="new-price">${finalPrice}</span>
+                    </div>
+                    <a href="https://wa.me/${myNumber}?text=Hi, I want to buy ${title} for ${finalPrice}" class="wa-btn">WhatsApp Order</a>
                 </div>
             `;
             gallery.appendChild(card);
         }
     });
 
-    // Open Pop-up function
     function openModal(src, title) {
         modal.style.display = "block";
         modalImg.src = src;
         captionText.innerHTML = title;
     }
 
-    // Filter Function
     function filterSelection(c) {
         let x = document.getElementsByClassName("card");
         let btns = document.getElementsByClassName("btn");
-        
         if (c == "all") c = "";
         for (let i = 0; i < x.length; i++) {
             x[i].classList.add("hide");
             if (x[i].className.indexOf(c) > -1) x[i].classList.remove("hide");
         }
-        
         for (let i = 0; i < btns.length; i++) {
             btns[i].classList.remove("active");
             if(btns[i].innerText.toLowerCase().includes(c) || (c=="" && btns[i].innerText=="All")) {
@@ -165,11 +143,9 @@
         }
     }
 
-    // Search Function
     function searchFunction() {
         let input = document.getElementById('searchBar').value.toLowerCase();
         let cards = document.getElementsByClassName('card');
-        
         for (let i = 0; i < cards.length; i++) {
             let title = cards[i].querySelector('.title').innerText.toLowerCase();
             if (title.includes(input)) {
